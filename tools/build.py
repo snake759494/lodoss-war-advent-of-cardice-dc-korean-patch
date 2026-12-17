@@ -93,7 +93,7 @@ for x in T:
     j = display(x['off'])
     if j in tmap: trans.setdefault(x['off'], tmap[j])
 # float data misdetected as text (0.1f x3, used when equipping weapons) - never touch
-for _o in (0xd8b80,): trans.pop(_o, None)
+for _o in (0xd8b80, 0xe51f8, 0xe5204, 0xe5220): trans.pop(_o, None)   # + VMU file name/description strings (save header): keep original
 for _r in filter(None, os.environ.get('SKIP', '').split(';')):
     _a, _b = (int(v, 16) for v in _r.split('-'))
     for _o in [o for o in trans if _a <= o < _b]: del trans[_o]
@@ -234,7 +234,8 @@ def ref_list(o):
     return good
 
 NO1 = {0x13a8d9, 0x13a8e4, 0x13a8ed, 0x13a8f6, 0x13a8ff}   # default hero / magic sword, shield, armour, helm names: name-entry fields expect 2-byte SJIS
-encoded = {o: enc(t, o not in NO1 and not (0xd0000 <= o < 0xe9000)) for o, t in trans.items()}
+TOFF = {x['off'] for x in T}   # table strings (item/equipment/ancient-word names etc.) are copied into name buffers -> 2-byte only
+encoded = {o: enc(t, o not in NO1 and o not in TOFF and not (0xd0000 <= o < 0xe9000)) for o, t in trans.items()}
 inplace = {}; move = {}
 for o, b in encoded.items():
     cap = slot_end(o) - o
@@ -254,7 +255,7 @@ for fr in free:
     else: _m.append(list(fr))
 free = _m
 need = sum(len(b) + 1 for b in move.values()); have = sum(e - s for s, e in free)
-[log('  MOVED %x %d->%d %r' % (o, allstr[o]['len'], len(b), trans[o])) for o, b in move.items() if 0xd0000 <= o < 0xe9000]
+[log('  MOVED %x %d->%d %r' % (o, allstr[o]['len'], len(b), trans[o])) for o, b in move.items() if 0xd0000 <= o < 0xe9000 or 0x129000 <= o < 0x13b000]
 log('in place: %d, to move: %d (%d bytes), free pool %d bytes' % (len(inplace), len(move), need, have))
 # write in-place
 for o, b in inplace.items():
@@ -355,6 +356,11 @@ if '--disc' in sys.argv:
     disc.fresh_copy(); d = disc.OutDisc()
     for name, data in [('1NOSDC.BIN', exe), ('DATANOS.BIN', font), ('KANIMG.DAT', kan)] + list(TEXOUT.items()):
         d.put(name, bytes(data))
+    # 자막 동영상 (tools/movsub.py all 로 만든 work/movie/out/*.SFD, 원본과 같은 크기)
+    mdir = os.path.join(ROOT, 'work', 'movie', 'out')
+    for f in sorted(os.listdir(mdir)) if os.path.isdir(mdir) else []:
+        if f.endswith('.SFD'):
+            d.put(f, open(os.path.join(mdir, f), 'rb').read()); log('movie', f)
     disc.write_cue()
     log('disc written')
 open(os.path.join(ROOT, 'work', 'build', 'build.log'), 'w', encoding='utf-8').write('\n'.join(LOG))

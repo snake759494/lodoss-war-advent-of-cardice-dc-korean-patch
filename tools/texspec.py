@@ -239,9 +239,32 @@ def cross_h(f, pieces, me, text, ebox, dbox, **kw):
             x += x1 - x0
         return img
     return fn
-_RET = [('save_r_wnd2', 200, 118, 256, 166), ('save_r_wnd4', 80, 26, 118, 74)]
-SPECS['AKI.DAT']['save_r_wnd2'] = cross_h('AKI.DAT', _RET, 'save_r_wnd2', '돌아가기', (4, 0, 92, 47), (10, 9, 88, 38), kind='sansh', align='c', shadow=1, mask=True)
-SPECS['AKI.DAT']['save_r_wnd4'] = cross_h('AKI.DAT', _RET, 'save_r_wnd4', '돌아가기', (4, 0, 92, 47), (10, 9, 88, 38), kind='sansh', align='c', shadow=1, mask=True)
+# 로드/세이브 화면 RETURN 버튼: save_r_wnd2 의 y 96~192 와 save_r_wnd4 의 y 0~96 이 같은 높이로 이어진다 (차이 96줄)
+_RT = {}
+def _ret_build():
+    import numpy as np, cv2, texpatch as tp
+    v = np.concatenate([_orig_tex('AKI.DAT', 'save_r_wnd2')[96:192, 200:256], _orig_tex('AKI.DAT', 'save_r_wnd4')[0:96, 80:120]], 1).copy()
+    x0, y0, x1, y1 = box = (5, 29, 93, 66)
+    st = tp.sample_style(v, (8, 30, 91, 64), True)
+    r = v[y0:y1, x0:x1, :3].astype(int)
+    white = (r.min(2) > 120).astype(np.uint8)
+    m = np.zeros(v.shape[:2], np.uint8)
+    m[y0:y1, x0:x1] = white
+    m = cv2.dilate(m, np.ones((3, 3), np.uint8)); sh = np.zeros_like(m); sh[2:, 2:] = m[:-2, :-2]
+    m = np.maximum(m, sh)
+    v[..., :3] = cv2.inpaint(np.ascontiguousarray(v[..., :3]), m, 3, cv2.INPAINT_TELEA)
+    tp.BINARY[0] = False
+    tp.draw(v, (9, 33, 90, 61), '돌아가기', kind='sansh', style=st, align='c', shadow=1, outline=True)
+    return v
+def _ret(part):
+    def f(img):
+        if not _RT: _RT['v'] = _ret_build()
+        if part == 2: img[96:192, 200:256] = _RT['v'][:, :56]
+        else: img[0:96, 80:120] = _RT['v'][:, 56:]
+        return img
+    return f
+SPECS['AKI.DAT']['save_r_wnd2'] = _ret(2)
+SPECS['AKI.DAT']['save_r_wnd4'] = _ret(4)
 
 # ---------------------------------------------------------------- title option screen (labels split across atlas pieces)
 _TC = {}

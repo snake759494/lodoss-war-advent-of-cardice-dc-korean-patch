@@ -13,7 +13,7 @@
   work/fonts/Galmuri9.ttf  Galmuri11.ttf  Galmuri11-Bold.ttf  Galmuri14.ttf
 ```
 
-- Python 3.13, `numpy`, `Pillow`, `opencv-python`
+- Python 3.13, `numpy`, `Pillow`, `opencv-python`, 동영상 자막에는 `av`, `imageio-ffmpeg`
 - 글꼴 출처는 `docs/FONT_CREDITS.md`
 - xdelta3 (배포 파일을 만들 때만)
 
@@ -23,15 +23,17 @@
 
 ```powershell
 python tools/prepare.py          # 원본 디스크 → work/orig/, work/cand.json, work/tr/in/ (원문은 여기서만 생성)
+python tools/mksubs.py           # 동영상 자막 시각 보정 → work/movie/subs/*.tsv
+python tools/movsub.py all       # 자막 동영상 → work/movie/out/*.SFD
 python tools/build.py --disc     # → "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5) [KR].bin" 과 [KR].cue
 ```
 
-`build.py`는 원본 트랙 5를 `[KR]` 파일로 복사한 뒤 바뀐 파일(`1NOSDC.BIN`, `DATANOS.BIN`, `KANIMG.DAT`, `AKI.DAT`, `TAKIMG.DAT`)만 같은 자리에 다시 씁니다. 로그는 `work/build/build.log`에 남고, `MISSING chars`가 없어야 합니다. 결과 BIN의 SHA-256이 `release_manifest.json`의 `output_bin_sha256`과 같아야 합니다. 트랙 1~4는 원본을 그대로 씁니다.
+`build.py`는 원본 트랙 5를 `[KR]` 파일로 복사한 뒤 바뀐 파일(`1NOSDC.BIN`, `DATANOS.BIN`, `KANIMG.DAT`, `AKI.DAT`, `TAKIMG.DAT`, 자막 동영상 6편)만 같은 자리에 다시 씁니다. 로그는 `work/build/build.log`에 남고, `MISSING chars`가 없어야 합니다. 결과 BIN의 SHA-256이 `release_manifest.json`의 `output_bin_sha256`과 같아야 합니다. 트랙 1~4는 원본을 그대로 씁니다.
 
 ## 배포 파일
 
 ```powershell
-xdelta3 -e -0 -S none -A -s "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5).bin" "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5) [KR].bin" LodossWar_Cardice_DC_KO_v1.2.xdelta
+xdelta3 -e -0 -S none -A -s "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5).bin" "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5) [KR].bin" LodossWar_Cardice_DC_KO_v1.5.xdelta
 ```
 
 ## 번역 수정

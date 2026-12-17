@@ -18,7 +18,7 @@ def find_hwnd(pid):
 def hwnd():
     return find_hwnd(json.load(open(STATE))['pid'])
 def start(cue):
-    p = subprocess.Popen([os.path.join(EMU, 'redream.exe'), os.path.abspath(cue)], cwd=EMU)
+    p = subprocess.Popen([os.path.join(EMU, 'rd_lodoss.exe'), os.path.abspath(cue)], cwd=EMU)
     json.dump({'pid': p.pid}, open(STATE, 'w'))
     for _ in range(100):
         time.sleep(0.1); h = find_hwnd(p.pid)
@@ -36,7 +36,7 @@ def shot(fn):
     key('f5'); 
     for _ in range(50):
         time.sleep(0.1); g = glob.glob(os.path.join(EMU, 'screenshot*.png'))
-        if g: time.sleep(0.3); shutil.move(g[0], fn); print('saved', fn); return
+        if g: time.sleep(1.0); shutil.move(g[0], fn); print('saved', fn); return
     print('shot failed')
 def shot_gdi(fn):
     from PIL import Image

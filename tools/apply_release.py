@@ -1,5 +1,5 @@
 """릴리즈 xdelta 를 해시 검사 후 적용.
-사용: python tools/apply_release.py --xdelta xdelta3.exe --source "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5).bin" --patch LodossWar_Cardice_DC_KO_v1.2.xdelta --output "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5) [KR].bin"
+사용: python tools/apply_release.py --xdelta xdelta3.exe --source "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5).bin" --patch LodossWar_Cardice_DC_KO_v1.5.xdelta --output "Record of Lodoss War - The Advent of Cardice (Japan) (Track 5) [KR].bin"
 트랙 1~4는 바뀌지 않으므로 원본 트랙 1~4를 그대로 가리키는 CUE를 만든다.
 """
 import argparse, hashlib, json, os, subprocess, sys
@@ -33,7 +33,7 @@ out_dir = os.path.dirname(os.path.abspath(o.output)); src_dir = os.path.dirname(
 base = os.path.basename(o.output)
 cue = os.path.join(out_dir, base.replace(' (Track 5)', '').rsplit('.', 1)[0] + '.cue')
 if not os.path.exists(cue):
-    t = lambda n: os.path.relpath(os.path.join(src_dir, ORIG % n), out_dir)
+    t = lambda n: (lambda p: os.path.relpath(p, out_dir) if os.path.splitdrive(p)[0].lower() == os.path.splitdrive(os.path.abspath(out_dir))[0].lower() else p)(os.path.abspath(os.path.join(src_dir, ORIG % n)))
     NL = chr(10)
     lines = ['REM SINGLE-DENSITY AREA',
              'FILE "%s" BINARY' % t(1), '  TRACK 01 MODE1/2352', '    INDEX 01 00:00:00',
